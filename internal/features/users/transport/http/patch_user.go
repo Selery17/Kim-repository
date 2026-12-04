@@ -9,7 +9,6 @@ import (
 	core_logger "github.com/Selery17/Kim-repository/internal/core/logger"
 	core_http_request "github.com/Selery17/Kim-repository/internal/core/transport/http/request"
 	core_http_types "github.com/Selery17/Kim-repository/internal/core/transport/http/types"
-	core_http_utils "github.com/Selery17/Kim-repository/internal/core/transport/http/utils"
 	core_http_response "github.com/Selery17/Kim-repository/internal/core/transport/response"
 )
 
@@ -30,12 +29,12 @@ func (r *PatchUserRequest) Validate() error {
 	}
 	if r.PhoneNumber.Set {
 		if r.PhoneNumber.Value != nil {
-			phoneNuberLen := len([]rune(*r.PhoneNumber.Value))
-			if phoneNuberLen < 10 || phoneNuberLen > 15 {
+			phoneNumberLen := len([]rune(*r.PhoneNumber.Value))
+			if phoneNumberLen < 10 || phoneNumberLen > 15 {
 				return fmt.Errorf("'PhoneNumber'must be between 10 and 15 symbols")
 			}
 			if !strings.HasPrefix(*r.PhoneNumber.Value, "+") {
-				return fmt.Errorf("'PhoneNumber'must startwish'+'symbols")
+				return fmt.Errorf("'PhoneNumber'must start with'+'symbols")
 			}
 		}
 	}
@@ -49,7 +48,7 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, err := core_http_utils.GetIntPathValue(r, "id")
+	userID, err := core_http_request.GetIntPathValue(r, "id")
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
@@ -83,8 +82,8 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 
 }
 func userPatchFromRequest(request PatchUserRequest) domain.UserPatch {
-	return domain.UserPatch{
-		FullName:    request.FullName.ToDomain(),
-		PhoneNumber: request.PhoneNumber.ToDomain(),
-	}
+	return domain.NewUserPatch(
+		request.FullName.ToDomain(),
+		request.PhoneNumber.ToDomain(),
+	)
 }

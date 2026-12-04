@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	core_logger "github.com/Selery17/Kim-repository/internal/core/logger"
-	core_http_utils "github.com/Selery17/Kim-repository/internal/core/transport/http/utils"
+	core_http_request "github.com/Selery17/Kim-repository/internal/core/transport/http/request"
 	core_http_response "github.com/Selery17/Kim-repository/internal/core/transport/response"
 )
 
@@ -15,7 +15,7 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, err := core_http_utils.GetIntPathValue(r, "id")
+	userID, err := core_http_request.GetIntPathValue(r, "id")
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,

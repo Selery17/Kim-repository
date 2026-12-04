@@ -7,6 +7,7 @@ import (
 
 	"github.com/Selery17/Kim-repository/internal/core/domain"
 	core_errors "github.com/Selery17/Kim-repository/internal/core/errors"
+	core_postgres_pool "github.com/Selery17/Kim-repository/internal/core/repository/postgres/pool"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -47,7 +48,7 @@ func (r *UsersRepository) PatchUser(
 		&userModel.PhoneNumber,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, core_postgres_pool.ErrNoRows) || errors.Is(err, pgx.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
 				"user with id='%d' concurretly accessed:%w",
 				id,
